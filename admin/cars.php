@@ -71,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $_POST['action'] === 'update') {
 // Get categories
 $categories = $conn->query(
     "SELECT * FROM categories ORDER BY category_name"
-)->fetchAll(PDO::FETCH_ASSOC);
+)->get_result()->fetch_all(MYSQLI_ASSOC);
 
 // Get car being edited
 $edit_car = null;
@@ -79,7 +79,7 @@ $edit_car = null;
 if (isset($_GET['edit'])) {
     $stmt = $conn->prepare("SELECT * FROM cars WHERE car_id = ?");
     $stmt->execute([(int) $_GET['edit']]);
-    $edit_car = $stmt->fetch(PDO::FETCH_ASSOC);
+    $edit_car = $stmt->get_result()->fetch_assoc();
 }
 
 // Add a new car
@@ -122,7 +122,7 @@ $cars = $conn->query(
      LEFT JOIN categories
      ON cars.category_id = categories.category_id
      ORDER BY cars.car_id DESC"
-)->fetchAll(PDO::FETCH_ASSOC);
+)->get_result()->fetch_all(MYSQLI_ASSOC);
 ?>
 
 <!DOCTYPE html>

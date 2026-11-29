@@ -21,7 +21,7 @@ $stmt = $conn->prepare(
 
 $stmt->execute([$_SESSION['user_id']]);
 
-$bookings = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$bookings = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
 include 'includes/header.php';
 include 'includes/navbar.php';
