@@ -29,5 +29,6 @@
 
 </footer>
 
+<script src="<?= htmlspecialchars(driveeasy_asset('assets/js/responsiveness.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
 </body>
 </html>

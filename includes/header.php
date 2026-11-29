@@ -12,6 +12,7 @@ if (!isset($page_title)) {
 
     <title><?php echo htmlspecialchars($page_title); ?></title>
 
-    <link rel="stylesheet" href="/driveeasy/assets/css/style.css">
+    <link rel="stylesheet" href="<?= htmlspecialchars(driveeasy_asset('assets/css/style.css'), ENT_QUOTES, 'UTF-8') ?>">
 </head>
-<body></body>
+<body><script src="<?= htmlspecialchars(driveeasy_asset('assets/js/responsiveness.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
+</body>

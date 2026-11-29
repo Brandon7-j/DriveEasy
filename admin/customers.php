@@ -12,7 +12,7 @@ $customers = $conn->query(
      FROM users
      WHERE role = 'customer'
      ORDER BY user_id DESC"
-)->fetchAll(PDO::FETCH_ASSOC);
+)->get_result()->fetch_all(MYSQLI_ASSOC);
 ?>
 
 <!DOCTYPE html>
