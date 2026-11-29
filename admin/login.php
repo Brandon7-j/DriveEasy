@@ -14,13 +14,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     );
 
     $stmt->execute([$email]);
-    $admin = $stmt->fetch(PDO::FETCH_ASSOC);
+    $admin = $stmt->get_result()->fetch_assoc();
 
     if ($admin && password_verify($password, $admin['password'])) {
 
         session_regenerate_id(true);
 
         $_SESSION['admin_id'] = $admin['user_id'];
+        $_SESSION['user_id'] = $admin['user_id'];
+        $_SESSION['role'] = 'admin';
         $_SESSION['admin_name'] = $admin['full_name'];
 
         header("Location: dashboard.php");

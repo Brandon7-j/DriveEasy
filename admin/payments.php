@@ -14,7 +14,7 @@ $payments = $conn->query(
      JOIN bookings ON payments.booking_id = bookings.booking_id
      JOIN users ON bookings.user_id = users.user_id
      ORDER BY payments.payment_id DESC"
-)->fetchAll(PDO::FETCH_ASSOC);
+)->get_result()->fetch_all(MYSQLI_ASSOC);
 ?>
 
 <!DOCTYPE html>
