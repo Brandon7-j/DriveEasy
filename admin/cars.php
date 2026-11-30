@@ -103,7 +103,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $stmt->close();
                 }
             }
-        } elseif ($action === 'delete_car') {
+                } elseif ($action === 'delete_all_cars') {
+            $conn->begin_transaction();
+            try {
+                $conn->query("DELETE p FROM payments p INNER JOIN bookings b ON p.booking_id = b.booking_id");
+                $conn->query("DELETE FROM bookings");
+                $conn->query("DELETE FROM cars");
+                $conn->commit();
+                $flashSuccess = 'All vehicles and their linked bookings/payments have been removed.';
+                if (function_exists('log_action')) {
+                    log_action($conn, 'ADMIN_DELETE_ALL_CARS', 'Deleted all vehicles and linked booking records', (int)($_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0) ?: null);
+                }
+            } catch (Throwable $e) {
+                $conn->rollback();
+                $flashError = 'Could not delete all cars: ' . $e->getMessage();
+            }
+} elseif ($action === 'delete_car') {
             $carId = (int)($_POST['car_id'] ?? 0);
             if ($carId > 0) {
                 $stmt = $conn->prepare("DELETE FROM cars WHERE car_id = ?");
@@ -446,6 +461,18 @@ $csrfVal = function_exists('csrf_token') ? (string)csrf_token() : '';
         </section>
 
         <section class="adm-card">
+                        <div style="padding:14px 18px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                <strong style="color:#071426;font-size:0.95rem;">Fleet Inventory (<?= count($cars) ?>)</strong>
+                <?php if (!empty($cars)): ?>
+                <form method="POST" style="display:inline;" onsubmit="return confirm('Delete ALL cars and their linked bookings? This cannot be undone.');">
+                    <?php if ($csrfVal !== ''): ?>
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfVal, ENT_QUOTES, 'UTF-8') ?>">
+                    <?php endif; ?>
+                    <input type="hidden" name="action" value="delete_all_cars">
+                    <button type="submit" class="adm-btn-sm adm-btn-danger">Delete All Cars</button>
+                </form>
+                <?php endif; ?>
+            </div>
             <div class="adm-table-wrap">
                 <table class="adm-table">
                     <thead>
