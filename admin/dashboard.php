@@ -2,6 +2,16 @@
 session_start();
 require_once __DIR__ . '/../config/db.php';
 
+function de_scalar_int(mysqli $conn, string $sql): int {
+    $res = $conn->query($sql);
+    if (!$res) {
+        return 0;
+    }
+    $row = $res->fetch_row();
+    $res->free();
+    return ($row && isset($row[0])) ? (int)$row[0] : 0;
+}
+
 // Protect the dashboard
 if (!isset($_SESSION['admin_id'])) {
     header("Location: login.php");
@@ -9,19 +19,19 @@ if (!isset($_SESSION['admin_id'])) {
 }
 
 // Get system statistics
-$total_cars = $conn->query("SELECT COUNT(*) FROM cars")->fetchColumn();
+$total_cars = de_scalar_int($conn, "SELECT COUNT(*) FROM cars");
 
-$total_customers = $conn->query(
+$total_customers = de_scalar_int($conn, 
     "SELECT COUNT(*) FROM users WHERE role = 'customer'"
-)->fetchColumn();
+);
 
-$total_bookings = $conn->query(
+$total_bookings = de_scalar_int($conn, 
     "SELECT COUNT(*) FROM bookings"
-)->fetchColumn();
+);
 
-$total_payments = $conn->query(
+$total_payments = de_scalar_int($conn, 
     "SELECT COUNT(*) FROM payments"
-)->fetchColumn();
+);
 ?>
 
 <!DOCTYPE html>
